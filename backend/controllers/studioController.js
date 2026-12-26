@@ -16,7 +16,7 @@ const getStudios = asyncHandler(async (req, res) => {
 // @route   POST /api/studios
 // @access  Private
 const setStudio = asyncHandler(async (req, res) => {
-    if (!req.body.name || !req.body.magiclineId) {
+    if (!req.body?.name || !req.body?.magiclineId) {
         res.status(400);
         throw new Error('Please add name and magiclineId field');
     }
@@ -112,7 +112,7 @@ const updateStudio = async (id, newName, newMagiclineId) => {
         throw new Error('Studio not found');
     }
 
-    const updatedStudio = await Studio.findByIdAndUpdate(id, {name: newName, magiclineId: newMagiclineId}, { new: true,});
+    const updatedStudio = await Studio.findByIdAndUpdate(id, {name: newName, magiclineId: newMagiclineId}, { returnDocument: 'after' });
 }
 
 // @desc    Delete studios

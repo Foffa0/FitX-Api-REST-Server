@@ -14,6 +14,7 @@ const getCapacityByMagiclineId = asyncHandler(async (req, res) => {
     const studioModel = await Studio.findOne({ magiclineId: req.query.magiclineId });
 
     if (!studioModel) {
+        res.status(404);
         throw new Error('Studio not found');
     }
     const capacities = await WeekdayCapacityModel.find({ studio: studioModel._id });
@@ -31,7 +32,7 @@ const updateCapacityByStudioId = async (studioModelId, weekday, values) => {
         throw new Error('weekdayCapacity not found');
     }
 
-    const updatedStudio = await WeekdayCapacityModel.findOneAndUpdate({ studio: studioModelId, weekday: weekday }, { values: values }, { new: true,});
+    const updatedStudio = await WeekdayCapacityModel.findOneAndUpdate({ studio: studioModelId, weekday: weekday }, { values: values }, { returnDocument: 'after' });
 }
 
 // @desc    Delete weekday capacity
