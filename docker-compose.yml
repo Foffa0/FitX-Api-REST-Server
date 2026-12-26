@@ -2,7 +2,7 @@ version: '3.8'
 services:
   mongo:
     container_name: fitx_api_db
-    image: mongo:7.0.5
+    image: mongo:7.0.50
     user: ${PUID}:${PGID}
     ports:
       - 7003:27017
@@ -23,7 +23,7 @@ services:
 # services:
 #   mongo:
 #     container_name: fitx_api_db
-#     image: mongo:7.0.5
+#     image: mongo:7.0.50
 #     #user: ${PUID}:${PGID}
 
 #     volumes:

@@ -11,7 +11,7 @@ const runUpdateSchedule = () => {
 
         for (let i = 0; i < studios.length; i++) {
             
-            const magiclineId = studios[0].magiclineId;
+            const magiclineId = studios[i].magiclineId;
 
             got.get(`https://mein.fitx.de/nox/public/v1/studios/${magiclineId}/utilization`, {responseType: 'json', headers: {"x-tenant": "fitx"}})
             .then(async res => {

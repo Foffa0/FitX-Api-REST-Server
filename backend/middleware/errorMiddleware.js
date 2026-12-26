@@ -1,5 +1,6 @@
 const errorHandler = (err, req, res, next) => {
-    const statusCode = res.statusCode ? res.statusCode : 500;
+    // Prefer a status set by the controller, then one attached to the error (e.g. invalid JSON)
+    const statusCode = res.statusCode >= 400 ? res.statusCode : (err.statusCode || err.status || 500);
 
     res.status(statusCode);
 

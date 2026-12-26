@@ -25,6 +25,11 @@ app.use('/api/capacity', capacityRouter);
 
 app.use(errorHandler);
 
-app.listen(port, () => console.log(`Server started on port ${port}`));
+app.listen(port, (error) => {
+    if (error) {
+        throw error;
+    }
+    console.log(`Server started on port ${port}`);
+});
 
 runUpdateSchedule();
