@@ -21,3 +21,13 @@ To use the image on another machine, copy `fitxApi.tar` there and load it:
 ```sh
 docker load -i fitxApi.tar
 ```
+
+## API key
+
+Set the `API_KEY` environment variable to require a key on every endpoint. Clients send it in the `X-API-Key` header. Without `API_KEY`, the API is open and the server logs a warning at startup.
+
+Generate a key:
+
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```

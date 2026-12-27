@@ -4,8 +4,6 @@ services:
     container_name: fitx_api_db
     image: mongo:7.0.50
     user: ${PUID}:${PGID}
-    ports:
-      - 7003:27017
     volumes:
       - ./mongodata:/data/db
   node:
