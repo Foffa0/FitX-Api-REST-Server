@@ -3,6 +3,9 @@ import { Studio } from '../models/studioModel.js';
 import { WeekdayCapacityModel } from '../models/capacityWeekdayModel.js';
 import { checkStudio } from '../services/studioUpdater.js';
 
+// Every studio adds a request to each 30-minute update, so the number is capped
+const MAX_STUDIOS = 10;
+
 // @desc    Get studios
 // @route   GET /api/studios
 // @access  Public
@@ -21,24 +24,36 @@ const setStudio = asyncHandler(async (req, res) => {
         throw new Error('Please add name and magiclineId field');
     }
 
-    const studioName = await checkStudio(req.body.magiclineId)
+    const magiclineId = Number(req.body.magiclineId);
+
+    if (!Number.isSafeInteger(magiclineId) || magiclineId <= 0) {
+        res.status(400);
+        throw new Error('magiclineId must be a positive whole number');
+    }
+
+    const studioName = await checkStudio(magiclineId)
 
     if (studioName == null) {
         res.status(404);
         throw new Error('studio with provided id could not be found');
     }
 
-    const studioDuplicate = await Studio.findOne({ magiclineId: req.body.magiclineId });
+    const studioDuplicate = await Studio.findOne({ magiclineId });
 
     if (studioDuplicate) {
-        await updateStudio(studioDuplicate._id, studioName, req.body.magiclineId)
+        await updateStudio(studioDuplicate._id, studioName, magiclineId)
         res.status(500);
         throw new Error('Studio already in database. Updated.')
     }
 
+    if (await Studio.countDocuments() >= MAX_STUDIOS) {
+        res.status(403);
+        throw new Error('Studio limit reached');
+    }
+
     const studio = await Studio.create({
         name: studioName,
-        magiclineId: req.body.magiclineId,
+        magiclineId,
     });
     
     const timetable = [
