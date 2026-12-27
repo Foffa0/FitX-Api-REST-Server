@@ -2,6 +2,7 @@ import asyncHandler from 'express-async-handler';
 import { Studio } from '../models/studioModel.js';
 import { WeekdayCapacityModel } from '../models/capacityWeekdayModel.js';
 import { checkStudio } from '../services/studioUpdater.js';
+import { newStudioRateLimiter } from '../middleware/rateLimiter.js';
 
 // Every studio adds a request to each 30-minute update, so the number is capped
 const MAX_STUDIOS = 10;
@@ -49,6 +50,13 @@ const setStudio = asyncHandler(async (req, res) => {
     if (await Studio.countDocuments() >= MAX_STUDIOS) {
         res.status(403);
         throw new Error('Studio limit reached');
+    }
+
+    try {
+        await newStudioRateLimiter.consume(req.ip);
+    } catch {
+        res.status(429);
+        throw new Error('Too many new studios, try again later');
     }
 
     const studio = await Studio.create({
